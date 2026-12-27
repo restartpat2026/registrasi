@@ -1,0 +1,50 @@
+:root {
+  --latar: #f7f5f0;
+  --teks: #1f2421;
+  --aksen: #1f6f4a;
+  --error: #b3261e;
+  --garis: #8a8f8b;
+  --radius: 10px;
+  --tinggi: 52px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--teks);
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main { max-width: 440px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0; }
+.kolom { display: block; border: 0; margin: 0 0 16px; padding: 0; }
+.kolom > label, legend { display: block; font-weight: 600; margin-bottom: 8px; padding: 0; }
+small { display: block; color: var(--error); font-size: 16px; }
+
+input:not([type="radio"]), select, button, .pilihan span {
+  width: 100%;
+  min-height: var(--tinggi);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: 0 16px;
+}
+
+.pilihan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pilihan label { position: relative; }
+.pilihan input { position: absolute; opacity: 0; }
+.pilihan span { display: grid; place-items: center; cursor: pointer; }
+.pilihan input:checked + span { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+
+:focus-visible, .pilihan input:focus-visible + span { outline: 3px solid var(--aksen); outline-offset: 2px; }
+
+button { background: var(--aksen); border-color: var(--aksen); color: #fff; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+
+#status { border: 2px solid var(--aksen); border-radius: var(--radius); padding: 16px; }
+#status.error { border-color: var(--error); color: var(--error); }

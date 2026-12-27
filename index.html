@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Registrasi Kedatangan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1 id="judul"></h1>
+    <p id="keterangan"></p>
+    <p id="status" role="status" aria-live="polite" hidden></p>
+
+    <form id="form" novalidate hidden>
+      <div class="kolom">
+        <label for="nama">Nama lengkap</label>
+        <input id="nama" name="nama" autocomplete="off" maxlength="80">
+        <small data-error="nama"></small>
+      </div>
+      <div class="kolom">
+        <label for="desa">Desa</label>
+        <select id="desa" name="desa"></select>
+        <small data-error="desa"></small>
+      </div>
+      <div class="kolom">
+        <label for="kelompok">Kelompok</label>
+        <select id="kelompok" name="kelompok" disabled></select>
+        <small data-error="kelompok"></small>
+      </div>
+      <fieldset class="kolom">
+        <legend>Kategori</legend>
+        <div class="pilihan">
+          <label><input type="radio" name="kategori" value="Remaja"><span>Remaja</span></label>
+          <label><input type="radio" name="kategori" value="Pra-remaja"><span>Pra-remaja</span></label>
+        </div>
+        <small data-error="kategori"></small>
+      </fieldset>
+      <div class="kolom">
+        <label for="jamDatang">Jam datang</label>
+        <input id="jamDatang" name="jamDatang" type="time">
+        <small data-error="jamDatang"></small>
+      </div>
+      <fieldset class="kolom">
+        <legend>Jenis kelamin</legend>
+        <div class="pilihan">
+          <label><input type="radio" name="jenisKelamin" value="Laki-laki"><span>Laki-laki</span></label>
+          <label><input type="radio" name="jenisKelamin" value="Perempuan"><span>Perempuan</span></label>
+        </div>
+        <small data-error="jenisKelamin"></small>
+      </fieldset>
+      <button id="kirim" type="submit">Catat kehadiran</button>
+    </form>
+
+    <button id="lagi" type="button" hidden>Isi untuk orang lain</button>
+  </main>
+  <script src="config.js"></script>
+  <script src="validasi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
