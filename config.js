@@ -2,8 +2,8 @@
 // Dipakai halaman web DAN Apps Script (salin ke sana juga setiap kali berubah).
 // Jangan menaruh kode acara di sini: file ini publik.
 const KONFIGURASI = {
-  judulAcara: "Pengajian Akhir Tahun",
-  keteranganAcara: "Registrasi kedatangan peserta",
+  judulAcara: "RESTART — Pengajian Akhir Tahun 2026",
+  keteranganAcara: "\"Renew the faith, Restore the character\"",
   // Tempel link Web App Apps Script (berakhiran /exec).
   urlApi: "",
   // GANTI dengan nama kelompok yang sebenarnya.

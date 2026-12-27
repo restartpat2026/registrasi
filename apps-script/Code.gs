@@ -1,11 +1,23 @@
 // Penerima data. Butuh dua file pendamping di proyek Apps Script: config dan validasi.
-// Simpan kode acara di Project Settings > Script Properties > KODE_ACARA.
+// Jalankan siapkanKodeAcara sekali: membuat kode acara dan mencetak link peserta.
 const NAMA_SHEET = "Kehadiran";
 const JUDUL_KOLOM = [
   "Waktu server", "Nama", "Desa", "Kelompok",
   "Kategori", "Jam datang", "Jenis kelamin",
 ];
 const BATAS_TUNGGU_KUNCI_MS = 20000;
+const ALAMAT_HALAMAN = "https://barakagoldjkt-web.github.io/registrasi-pengajian/";
+const PANJANG_KODE = 8;
+
+function siapkanKodeAcara() {
+  const properti = PropertiesService.getScriptProperties();
+  let kode = properti.getProperty("KODE_ACARA");
+  if (!kode) {
+    kode = Utilities.getUuid().replace(/-/g, "").slice(0, PANJANG_KODE);
+    properti.setProperty("KODE_ACARA", kode);
+  }
+  console.log("Link peserta: " + ALAMAT_HALAMAN + "#k=" + kode);
+}
 
 function doPost(event) {
   try {

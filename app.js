@@ -1,13 +1,40 @@
-// Tampilan dan pengiriman. Aturan validasi ada di validasi.js.
+// Alur halaman dan pengiriman. Aturan validasi ada di validasi.js, komponen di ui.js.
 (() => {
   const BATAS_TUNGGU_MS = 30000;
-  const form = document.getElementById("form");
-  const tombolKirim = document.getElementById("kirim");
-  const tombolLagi = document.getElementById("lagi");
-  const kotakStatus = document.getElementById("status");
-  const pilihDesa = document.getElementById("desa");
-  const pilihKelompok = document.getElementById("kelompok");
+  const elemen = (id) => document.getElementById(id);
+  const form = elemen("form");
+  const tombolKirim = elemen("kirim");
+  const kotakStatus = elemen("status");
+  const stempel = elemen("stempel");
+  const panelSelesai = elemen("selesai");
   const kodeAcara = new URLSearchParams(location.hash.slice(1)).get("k");
+
+  const dropdownKelompok = buatDropdown(document.querySelector('[data-dropdown="kelompok"]'));
+  const dropdownDesa = buatDropdown(
+    document.querySelector('[data-dropdown="desa"]'),
+    perbaruiKelompok,
+  );
+
+  let rodaJam = null;
+  let rodaMenit = null;
+
+  function catatWaktu() {
+    if (rodaJam && rodaMenit) {
+      form.elements.jamDatang.value = `${rodaJam.teks()}:${rodaMenit.teks()}`;
+    }
+  }
+
+  function aturWaktuSekarang() {
+    const sekarang = new Date();
+    rodaJam.tetapkan(sekarang.getHours());
+    rodaMenit.tetapkan(sekarang.getMinutes());
+    catatWaktu();
+  }
+
+  function perbaruiKelompok(desa) {
+    const daftar = KONFIGURASI.daftarDesa[desa] || [];
+    dropdownKelompok.isi(daftar, "Pilih...");
+  }
 
   function tampilkanStatus(pesan, adalahError = false) {
     kotakStatus.textContent = pesan;
@@ -15,31 +42,34 @@
     kotakStatus.hidden = !pesan;
   }
 
-  function isiPilihan(select, daftar, teksAwal) {
-    select.replaceChildren(new Option(teksAwal, ""), ...daftar.map((item) => new Option(item)));
-  }
-
-  function perbaruiKelompok() {
-    const daftar = KONFIGURASI.daftarDesa[pilihDesa.value] || [];
-    isiPilihan(pilihKelompok, daftar, daftar.length ? "Pilih kelompok" : "Pilih desa dulu");
-    pilihKelompok.disabled = daftar.length === 0;
-  }
-
-  function jamSekarang() {
-    return new Date().toTimeString().slice(0, 5);
-  }
-
-  function kosongkanForm() {
-    form.reset();
-    perbaruiKelompok();
-    form.elements.jamDatang.value = jamSekarang();
-    tampilkanError({});
-  }
-
   function tampilkanError(errors) {
-    for (const elemen of form.querySelectorAll("[data-error]")) {
-      elemen.textContent = errors[elemen.dataset.error] || "";
+    for (const tempat of form.querySelectorAll("[data-error]")) {
+      tempat.textContent = errors[tempat.dataset.error] || "";
     }
+  }
+
+  function tampilkanForm() {
+    stempel.hidden = true;
+    panelSelesai.hidden = true;
+    form.hidden = false;
+    form.reset();
+    dropdownDesa.isi(Object.keys(KONFIGURASI.daftarDesa), "Pilih...");
+    perbaruiKelompok("");
+    tampilkanError({});
+    tampilkanStatus("");
+    // Roda baru bisa digulir setelah form terlihat.
+    aturWaktuSekarang();
+  }
+
+  function tampilkanSelesai(status) {
+    const sudahAda = status === "duplikat";
+    elemen("stempel-teks").textContent = sudahAda ? "Sudah terdaftar" : "Terdaftar";
+    stempel.classList.toggle("panjang", sudahAda);
+    form.hidden = true;
+    stempel.hidden = false;
+    panelSelesai.hidden = false;
+    window.scrollTo(0, 0);
+    elemen("lagi").focus({ preventScroll: true });
   }
 
   async function kirim(data) {
@@ -56,10 +86,9 @@
     return respons.json();
   }
 
-  function tampilkanSelesai(pesan, data) {
-    form.hidden = true;
-    tombolLagi.hidden = false;
-    tampilkanStatus(`${pesan} ${data.nama}, ${data.kelompok}, pukul ${data.jamDatang}.`);
+  function tandaiSedangMengirim(sedang) {
+    tombolKirim.disabled = sedang;
+    elemen("kirim-teks").textContent = sedang ? "Mengirim..." : "Daftar Sekarang";
   }
 
   async function saatDikirim(event) {
@@ -69,13 +98,12 @@
     tampilkanError(hasil.errors);
     if (!hasil.ok) return tampilkanStatus("Lengkapi isian yang ditandai.", true);
 
-    tombolKirim.disabled = true;
-    tombolKirim.textContent = "Mengirim...";
+    tandaiSedangMengirim(true);
     tampilkanStatus("");
     try {
       const balasan = await kirim(hasil.data);
       if (balasan.status === "ok" || balasan.status === "duplikat") {
-        tampilkanSelesai(balasan.pesan, hasil.data);
+        tampilkanSelesai(balasan.status);
       } else {
         tampilkanStatus(balasan.pesan, true);
       }
@@ -83,30 +111,24 @@
       console.error(error);
       tampilkanStatus("Belum terkirim. Periksa sinyal, lalu tekan tombol lagi.", true);
     } finally {
-      tombolKirim.disabled = false;
-      tombolKirim.textContent = "Catat kehadiran";
+      tandaiSedangMengirim(false);
     }
   }
 
   function mulai() {
-    document.getElementById("judul").textContent = KONFIGURASI.judulAcara;
-    document.getElementById("keterangan").textContent = KONFIGURASI.keteranganAcara;
+    elemen("judul").textContent = KONFIGURASI.judulAcara;
+    elemen("keterangan").textContent = KONFIGURASI.keteranganAcara;
     if (!kodeAcara) return tampilkanStatus("Minta link registrasi dari panitia.", true);
     if (!KONFIGURASI.urlApi) return tampilkanStatus("Halaman belum disambungkan ke spreadsheet.", true);
 
-    isiPilihan(pilihDesa, Object.keys(KONFIGURASI.daftarDesa), "Pilih desa");
-    kosongkanForm();
-    form.hidden = false;
+    rodaJam = buatRoda(elemen("roda-jam"), 24, catatWaktu);
+    rodaMenit = buatRoda(elemen("roda-menit"), 60, catatWaktu);
+    tampilkanForm();
   }
 
-  pilihDesa.addEventListener("change", perbaruiKelompok);
+  elemen("jam-sekarang").addEventListener("click", aturWaktuSekarang);
+  elemen("lagi").addEventListener("click", tampilkanForm);
   form.addEventListener("submit", saatDikirim);
-  tombolLagi.addEventListener("click", () => {
-    tombolLagi.hidden = true;
-    tampilkanStatus("");
-    kosongkanForm();
-    form.hidden = false;
-  });
   // Ganti fragmen link tidak memuat ulang halaman dengan sendirinya.
   window.addEventListener("hashchange", () => location.reload());
   mulai();
