@@ -6,7 +6,7 @@ const JUDUL_KOLOM = [
   "Kategori", "Jam datang", "Jenis kelamin",
 ];
 const BATAS_TUNGGU_KUNCI_MS = 20000;
-const ALAMAT_HALAMAN = "https://barakagoldjkt-web.github.io/registrasi-pengajian/";
+const ALAMAT_HALAMAN = "https://restartpat2026.github.io/registrasi/";
 const PANJANG_KODE = 8;
 
 function siapkanKodeAcara() {
