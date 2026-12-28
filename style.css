@@ -262,5 +262,27 @@ footer { margin-top: auto; padding-top: 12px; text-align: center; font: 600 16px
 }
 .pil span { white-space: nowrap; }
 @media (max-width: 420px) { .pil span { font-size: 13px; gap: 4px; } }
-/* Halaman "Terdaftar": kertas setinggi isinya, tidak dipanjangkan sampai bawah layar. */
-.halaman:has(#selesai:not([hidden])) main { flex: none; }
+/* Halaman "Terdaftar": sisa tinggi layar ditaruh di sekitar cap, supaya tombol tetap mepet ke footer. */
+.halaman:has(#selesai:not([hidden])) header { flex: 1; }
+.halaman:has(#selesai:not([hidden])) .stempel { margin-block: auto; }
+.halaman:has(#selesai:not([hidden])) .selesai { margin-block: 0; }
+.tombol-balik { white-space: nowrap; }
+
+/* Halaman "Terdaftar" harus pas satu layar tanpa gulir, termasuk di HP pendek. */
+@media (max-height: 740px) {
+  .halaman:has(#selesai:not([hidden])) { padding-top: 10px; }
+  .halaman:has(#selesai:not([hidden])) .kertas { padding-top: 18px; padding-bottom: 46px; }
+  .halaman:has(#selesai:not([hidden])) .bingkai { gap: 10px; padding: 10px; }
+  .halaman:has(#selesai:not([hidden])) header { gap: 6px; padding-bottom: 8px; }
+  .halaman:has(#selesai:not([hidden])) .judul-gambar { width: 76%; }
+  .halaman:has(#selesai:not([hidden])) .slogan { font-size: 16px; }
+  .halaman:has(#selesai:not([hidden])) .selesai { gap: 8px; padding: 8px; }
+  .halaman:has(#selesai:not([hidden])) .doa { font-size: 24px; line-height: 1.6; }
+}
+@media (max-height: 600px) {
+  .halaman:has(#selesai:not([hidden])) .logo img { width: 30px; height: 30px; }
+  .halaman:has(#selesai:not([hidden])) .judul-gambar { width: 58%; }
+  .halaman:has(#selesai:not([hidden])) .slogan { display: none; }
+  .halaman:has(#selesai:not([hidden])) .stempel { padding: 6px 18px; font-size: 20px; }
+  .halaman:has(#selesai:not([hidden])) .stempel.panjang { font-size: 15px; }
+}
