@@ -1,0 +1,44 @@
+{
+  "template": "registrasi-pengajian",
+  "defaults": {
+    "provider": "muse"
+  },
+  "prefixes": {
+    "foto": "Photorealistic product photograph of one single object, centered, fully inside the frame with empty margin on every side. Soft natural studio light, real material texture, sharp focus."
+  },
+  "suffixes": {
+    "polos": "Plain seamless flat medium grey background, no shadow cast on the background, no other objects, no text, no watermark. Not an illustration, not a vector drawing."
+  },
+  "jobs": [
+    {
+      "id": "A1",
+      "name": "kamera",
+      "variant": "1a",
+      "aspect": "1:1",
+      "prefix": "foto",
+      "suffix": "polos",
+      "prompt": "A real vintage 35mm rangefinder film camera from the 1960s, black leatherette body with brushed silver top plate and a large glass lens, seen from the front at a slight angle."
+    },
+    {
+      "id": "A2",
+      "name": "kertas-foto",
+      "variant": "1a",
+      "aspect": "1:1",
+      "prefix": "foto",
+      "suffix": "polos",
+      "prompt": "A real instant film print on thick off-white paper with a wider bottom border, slightly worn corners, lying flat and seen straight from above. The picture area shows a faded warm analog photograph of a mosque dome and minaret against an evening sky."
+    },
+    {
+      "id": "A3",
+      "name": "rambu",
+      "variant": "1a",
+      "aspect": "1:1",
+      "prefix": "foto",
+      "suffix": "polos",
+      "prompt": "Turn this flat diagram into a photograph of a real enamelled metal road sign. Keep every shape exactly where it is, do not mirror or move anything: the arrow head stays on the RIGHT side pointing down, the straight stem stays on the LEFT, the red bar runs from upper left to lower right.",
+      "inputs": [
+        "aset-mentah/acuan-rambu.png"
+      ]
+    }
+  ]
+}

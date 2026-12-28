@@ -1,1 +1,5 @@
 .env
+
+# Berkas kerja pembuatan gambar (Muse)
+aset-muse/aset-mentah/
+aset-muse/aset-bersih/
