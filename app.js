@@ -126,6 +126,7 @@
     tampilkanForm();
   }
 
+  buatKetikPop(elemen("nama"));
   elemen("jam-sekarang").addEventListener("click", aturWaktuSekarang);
   elemen("lagi").addEventListener("click", tampilkanForm);
   form.addEventListener("submit", saatDikirim);

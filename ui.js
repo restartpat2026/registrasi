@@ -1,5 +1,33 @@
-// Komponen tampilan: dropdown bertema dan roda pemilih waktu. Tanpa logika bisnis.
+// Komponen tampilan: dropdown bertema, roda pemilih waktu, dan animasi ketik. Tanpa logika bisnis.
 const LAMA_TUTUP_MS = 180;
+const BUNYI_TIK = { frekuensi: 1700, volume: 0.12, lamaDetik: 0.035 };
+
+let konteksSuara = null;
+
+// Browser HP hanya mengizinkan suara setelah layar disentuh.
+function siapkanSuara() {
+  const Konteks = window.AudioContext || window.webkitAudioContext;
+  if (!Konteks) return;
+  konteksSuara = konteksSuara || new Konteks();
+  if (konteksSuara.state === "suspended") konteksSuara.resume();
+}
+["pointerdown", "pointerup", "touchend", "keydown"].forEach((jenis) => {
+  document.addEventListener(jenis, siapkanSuara, { passive: true });
+});
+
+function bunyikanTik() {
+  if (!konteksSuara || konteksSuara.state !== "running") return;
+  const mulai = konteksSuara.currentTime;
+  const nada = konteksSuara.createOscillator();
+  const volume = konteksSuara.createGain();
+  nada.type = "triangle";
+  nada.frequency.value = BUNYI_TIK.frekuensi;
+  volume.gain.setValueAtTime(BUNYI_TIK.volume, mulai);
+  volume.gain.exponentialRampToValueAtTime(0.001, mulai + BUNYI_TIK.lamaDetik);
+  nada.connect(volume).connect(konteksSuara.destination);
+  nada.start(mulai);
+  nada.stop(mulai + BUNYI_TIK.lamaDetik);
+}
 
 function buatDropdown(akar, saatBerubah) {
   const nilai = akar.querySelector("input[type=hidden]");
@@ -129,17 +157,71 @@ function buatRoda(elemen, jumlah, saatBerubah) {
 
   elemen.addEventListener("scroll", () => {
     const terlihat = Math.round(elemen.scrollTop / tinggi());
-    if (terlihat !== nilai) catat(terlihat);
+    if (terlihat === nilai) return;
+    catat(terlihat);
+    bunyikanTik();
   });
   elemen.addEventListener("keydown", (event) => {
     const langkah = { ArrowUp: 1, ArrowDown: -1 }[event.key];
     if (!langkah) return;
     event.preventDefault();
     tetapkan((nilai + langkah + jumlah) % jumlah);
+    bunyikanTik();
   });
   elemen.addEventListener("click", (event) => {
-    if (event.target !== elemen) tetapkan((nilai + 1) % jumlah);
+    const indeks = [...elemen.children].indexOf(event.target);
+    if (indeks < 0) return;
+    // Ketuk angka tetangga untuk memilihnya; ketuk angka terpilih untuk maju satu.
+    tetapkan(indeks === nilai ? (nilai + 1) % jumlah : indeks);
+    bunyikanTik();
   });
 
   return { tetapkan, teks: () => duaDigit(nilai) };
+}
+
+// Teks asli input dibuat transparan; lapisan di atasnya menggambar ulang tiap huruf
+// sehingga huruf yang baru diketik bisa muncul dengan efek pop.
+function buatKetikPop(input) {
+  const bungkus = document.createElement("div");
+  const lapisan = document.createElement("div");
+  const baris = document.createElement("span");
+  bungkus.className = "ketik";
+  lapisan.className = "ketik-lapisan";
+  lapisan.setAttribute("aria-hidden", "true");
+  lapisan.append(baris);
+  input.before(bungkus);
+  bungkus.append(input, lapisan);
+
+  let sebelumnya = [];
+
+  function gambar() {
+    const huruf = Array.from(input.value);
+    let awal = 0;
+    while (awal < huruf.length && huruf[awal] === sebelumnya[awal]) awal += 1;
+    let akhir = 0;
+    const sisa = Math.min(huruf.length, sebelumnya.length) - awal;
+    while (akhir < sisa && huruf.at(-1 - akhir) === sebelumnya.at(-1 - akhir)) akhir += 1;
+
+    const baru = huruf.slice(awal, huruf.length - akhir).map((karakter) => {
+      const span = document.createElement("span");
+      span.className = "huruf";
+      span.textContent = karakter;
+      return span;
+    });
+    const lama = [...baris.children].slice(awal, sebelumnya.length - akhir);
+    lama.forEach((span) => span.remove());
+    const penerus = baris.children[awal] || null;
+    baru.forEach((span) => baris.insertBefore(span, penerus));
+    sebelumnya = huruf;
+    geser();
+  }
+
+  function geser() {
+    baris.style.transform = `translateX(${-input.scrollLeft}px)`;
+  }
+
+  input.addEventListener("input", gambar);
+  ["scroll", "keyup", "click", "blur"].forEach((jenis) => input.addEventListener(jenis, geser));
+  // Nilai baru dikosongkan setelah event reset selesai.
+  input.form.addEventListener("reset", () => setTimeout(gambar));
 }
