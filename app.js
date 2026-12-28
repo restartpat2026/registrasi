@@ -15,6 +15,8 @@
     perbaruiKelompok,
   );
 
+  // Awalnya dari config.js, lalu diganti isi tab Database begitu server menjawab.
+  let daftarDesa = KONFIGURASI.daftarDesa;
   let rodaJam = null;
   let rodaMenit = null;
 
@@ -32,8 +34,25 @@
   }
 
   function perbaruiKelompok(desa) {
-    const daftar = KONFIGURASI.daftarDesa[desa] || [];
+    const daftar = daftarDesa[desa] || [];
     dropdownKelompok.isi(daftar, "Pilih...");
+  }
+
+  function isiPilihanDesa() {
+    dropdownDesa.isi(Object.keys(daftarDesa), "Pilih...");
+    perbaruiKelompok("");
+  }
+
+  async function muatDaftarDesa() {
+    try {
+      const balasan = await panggilServer({ aksi: "daftar" });
+      if (!balasan.daftarDesa) return;
+      if (JSON.stringify(balasan.daftarDesa) === JSON.stringify(daftarDesa)) return;
+      daftarDesa = balasan.daftarDesa;
+      isiPilihanDesa();
+    } catch (error) {
+      console.error(error); // tetap pakai daftar cadangan dari config.js
+    }
   }
 
   function tampilkanStatus(pesan, adalahError = false) {
@@ -53,8 +72,7 @@
     panelSelesai.hidden = true;
     form.hidden = false;
     form.reset();
-    dropdownDesa.isi(Object.keys(KONFIGURASI.daftarDesa), "Pilih...");
-    perbaruiKelompok("");
+    isiPilihanDesa();
     tampilkanError({});
     tampilkanStatus("");
     // Roda baru bisa digulir setelah form terlihat.
@@ -72,13 +90,13 @@
     elemen("lagi").focus({ preventScroll: true });
   }
 
-  async function kirim(data) {
+  async function panggilServer(isi) {
     // text/plain + tanpa cookie: tidak kena preflight CORS dan tidak terpengaruh
     // akun Google yang sedang login di HP peserta.
     const respons = await fetch(KONFIGURASI.urlApi, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ kode: kodeAcara, data }),
+      body: JSON.stringify({ kode: kodeAcara, ...isi }),
       credentials: "omit",
       signal: AbortSignal.timeout(BATAS_TUNGGU_MS),
     });
@@ -94,14 +112,14 @@
   async function saatDikirim(event) {
     event.preventDefault();
     const isian = Object.fromEntries(new FormData(form));
-    const hasil = validasiPendaftaran(isian, KONFIGURASI.daftarDesa);
+    const hasil = validasiPendaftaran(isian, daftarDesa);
     tampilkanError(hasil.errors);
     if (!hasil.ok) return tampilkanStatus("Lengkapi isian yang ditandai.", true);
 
     tandaiSedangMengirim(true);
     tampilkanStatus("");
     try {
-      const balasan = await kirim(hasil.data);
+      const balasan = await panggilServer({ data: hasil.data });
       if (balasan.status === "ok" || balasan.status === "duplikat") {
         tampilkanSelesai(balasan.status);
       } else {
@@ -124,6 +142,7 @@
     rodaJam = buatRoda(elemen("roda-jam"), 24, catatWaktu);
     rodaMenit = buatRoda(elemen("roda-menit"), 60, catatWaktu);
     tampilkanForm();
+    muatDaftarDesa();
   }
 
   buatKetikPop(elemen("nama"));

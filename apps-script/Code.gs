@@ -1,6 +1,7 @@
 // Penerima data. Butuh dua file pendamping di proyek Apps Script: config dan validasi.
 // Jalankan siapkanKodeAcara sekali: membuat kode acara dan mencetak link peserta.
 const NAMA_SHEET = "Kehadiran";
+const NAMA_SHEET_DATABASE = "Database";
 const JUDUL_KOLOM = [
   "Waktu server", "Nama", "Desa", "Kelompok",
   "Kategori", "Jam datang", "Jenis kelamin",
@@ -25,7 +26,10 @@ function doPost(event) {
     if (!kodeBenar(kiriman.kode)) {
       return balas("ditolak", "Kode acara salah. Minta link terbaru dari panitia.");
     }
-    const hasil = validasiPendaftaran(kiriman.data, KONFIGURASI.daftarDesa);
+    if (kiriman.aksi === "daftar") {
+      return balas("ok", "", { daftarDesa: ambilDaftarDesa() });
+    }
+    const hasil = validasiPendaftaran(kiriman.data, ambilDaftarDesa());
     if (!hasil.ok) {
       return balas("ditolak", Object.values(hasil.errors).join(" "));
     }
@@ -67,6 +71,21 @@ function ambilBuku() {
   return buku;
 }
 
+// Tab Database: baris 1 nama desa, di bawahnya nama kelompok.
+// Selama tab belum ada atau masih kosong, daftar di config yang dipakai.
+function ambilDaftarDesa() {
+  const sheet = ambilBuku().getSheetByName(NAMA_SHEET_DATABASE);
+  if (!sheet) return KONFIGURASI.daftarDesa;
+  const [judul, ...isi] = sheet.getDataRange().getValues();
+  const daftar = {};
+  judul.forEach((desa, kolom) => {
+    const nama = String(desa).trim();
+    const kelompok = isi.map((baris) => String(baris[kolom]).trim()).filter(Boolean);
+    if (nama && kelompok.length) daftar[nama] = kelompok;
+  });
+  return Object.keys(daftar).length ? daftar : KONFIGURASI.daftarDesa;
+}
+
 function ambilSheet() {
   const buku = ambilBuku();
   const sheet = buku.getSheetByName(NAMA_SHEET) || buku.insertSheet(NAMA_SHEET);
@@ -95,7 +114,7 @@ function tambahBaris(sheet, data) {
   sheet.getRange(nomorBaris, 1, 1, teks.length + 1).setValues([[new Date(), ...teks]]);
 }
 
-function balas(status, pesan) {
-  return ContentService.createTextOutput(JSON.stringify({ status, pesan }))
+function balas(status, pesan, tambahan) {
+  return ContentService.createTextOutput(JSON.stringify({ status, pesan, ...tambahan }))
     .setMimeType(ContentService.MimeType.JSON);
 }

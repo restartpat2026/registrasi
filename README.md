@@ -3,7 +3,7 @@
 Halaman statis (GitHub Pages) yang mengirim data ke Google Sheets lewat Apps Script.
 
 ## Pasang
-1. Isi nama kelompok dan judul acara di `config.js`.
+1. Isi judul acara di `config.js`. Nama kelompok diisi di tab `Database` pada sheet: baris 1 nama desa, di bawahnya nama kelompok (`config.js` hanya cadangan).
 2. Buat Google Sheet baru (jangan dibagikan publik), buka **Extensions > Apps Script**.
 3. Buat tiga file dan salin isinya: `Code` (dari `apps-script/Code.gs`), `config` (`config.js`), `validasi` (`validasi.js`).
    Jika proyek skrip dibuat terpisah (bukan lewat menu Extensions di sheet), tambahkan properti skrip `ID_SPREADSHEET` (ID dari URL sheet) di **Project Settings**.
