@@ -58,8 +58,17 @@ function simpan(data) {
   }
 }
 
+// Proyek yang berdiri sendiri tidak punya spreadsheet aktif, jadi ID-nya
+// disimpan di properti skrip ID_SPREADSHEET.
+function ambilBuku() {
+  const id = PropertiesService.getScriptProperties().getProperty("ID_SPREADSHEET");
+  const buku = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!buku) throw new Error("Properti skrip ID_SPREADSHEET belum diisi.");
+  return buku;
+}
+
 function ambilSheet() {
-  const buku = SpreadsheetApp.getActiveSpreadsheet();
+  const buku = ambilBuku();
   const sheet = buku.getSheetByName(NAMA_SHEET) || buku.insertSheet(NAMA_SHEET);
   if (sheet.getLastRow() === 0) sheet.appendRow(JUDUL_KOLOM);
   return sheet;

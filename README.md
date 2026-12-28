@@ -6,6 +6,7 @@ Halaman statis (GitHub Pages) yang mengirim data ke Google Sheets lewat Apps Scr
 1. Isi nama kelompok dan judul acara di `config.js`.
 2. Buat Google Sheet baru (jangan dibagikan publik), buka **Extensions > Apps Script**.
 3. Buat tiga file dan salin isinya: `Code` (dari `apps-script/Code.gs`), `config` (`config.js`), `validasi` (`validasi.js`).
+   Jika proyek skrip dibuat terpisah (bukan lewat menu Extensions di sheet), tambahkan properti skrip `ID_SPREADSHEET` (ID dari URL sheet) di **Project Settings**.
 4. Di editor, pilih fungsi `siapkanKodeAcara` lalu **Run**. Izinkan akses; log mencetak link peserta. Kode tersimpan di Script Properties, jangan ditulis di repo.
 5. **Deploy > New deployment > Web app**: Execute as **Me**, Who has access **Anyone**.
 6. Tempel URL `/exec` ke `urlApi` di `config.js`.
